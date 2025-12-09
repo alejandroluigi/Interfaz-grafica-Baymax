@@ -39,7 +39,7 @@ titulo=tk.Label(panel,text="📟 DATOS BIOMÉTRICOS EN TIEMPO REAL",
      bg="#141a33",fg="white",font=("Arial",14,"bold"))
 titulo.grid(row=0,column=0,columnspan=3,pady=(5,8))
 
-lbl_alt=tk.Label(panel,text="📏 ALTURA: -- cm",
+lbl_alt=tk.Label(panel,text="O Oxigenacion: -- %",
    fg="#4fc3f7",bg="#141a33",font=("Arial",18,"bold"))
 lbl_pul=tk.Label(panel,text="❤️ PULSO: -- BPM",
    fg="red",bg="#141a33",font=("Arial",18,"bold"))
@@ -64,11 +64,11 @@ for ax in (ax_alt,ax_ecg,ax_tmp):
     for s in ax.spines.values(): s.set_color("white")
 
 # ==================================================
-# 📏 ALTURA
+# O Oxigeno
 # ==================================================
-ax_alt.set_title("ALTURA (cm)",color="white",fontsize=12)
+ax_alt.set_title("Oxigeno (%)",color="white",fontsize=12)
 ax_alt.set_xlim(0,1)
-ax_alt.set_ylim(0,200)
+ax_alt.set_ylim(0,100)
 ax_alt.set_xticks([])
 
 ax_alt.add_patch(patches.Rectangle(
@@ -151,14 +151,14 @@ def update():
     try:
         d=arduino.readline().decode().strip()
         if d.startswith("<") and d.endswith(">"):
-            alt,pul,tmp=map(float,d[1:-1].split(","))
+            oxig,pul,tmp=map(float,d[1:-1].split(","))
 
-            lbl_alt.config(text=f"📏 ALTURA: {alt:.1f} cm")
+            lbl_alt.config(text=f"O Oxigeno: {oxig:.1f} %")
             lbl_pul.config(text=f"❤️ PULSO: {pul:.1f} BPM")
             lbl_tmp.config(text=f"🌡 TEMP: {tmp:.1f} °C")
 
-            barra.set_height(alt)
-            puntero.xy=(0.85,alt)
+            barra.set_height(oxig)
+            puntero.xy=(0.85,oxig)
 
             global bpm, fase, ecg_y
 
@@ -196,6 +196,8 @@ def update():
             if pul < 60 or pul > 100:
                 alerta = True
             if tmp < 35 or tmp > 38.5:
+                alerta = True
+            if oxig < 95 or oxig > 100:
                 alerta = True
 
             if alerta:
